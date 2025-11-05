@@ -1,0 +1,27 @@
+# @format
+
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: contacts_db_alembic
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: contacts_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  web:
+    build: .
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: 'postgresql+asyncpg://contacts_db_alembic:1234@db:5432/contacts_db'
+    ports:
+      - '8000:8000'
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  pgdata:
